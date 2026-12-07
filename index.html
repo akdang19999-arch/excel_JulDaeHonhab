@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>절대참조 & 혼합참조</title>
+    <style>
+        body { font-family: 'Malgun Gothic', sans-serif; background-color: #f3f2f1; margin: 0; padding: 20px; color: #333; }
+        .container { max-width: 900px; margin: 0 auto; background: white; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); padding: 30px; }
+        
+        .title-banner { background-color: #107C41; color: white; padding: 15px; border-radius: 8px; text-align: center; margin-bottom: 25px; }
+        .header-title { font-size: 28px; margin: 0; font-weight: 800; letter-spacing: 1px; }
+        
+        /* 탭 스타일 */
+        .tabs { display: flex; border-bottom: 2px solid #ddd; margin-bottom: 25px; }
+        .tab-btn { flex: 1; padding: 15px; text-align: center; font-size: 18px; font-weight: bold; background: #f8f9fa; border: none; border-bottom: 4px solid transparent; cursor: pointer; color: #666; transition: all 0.2s; }
+        .tab-btn:hover { background: #eef; }
+        .tab-btn.active { color: #107C41; border-bottom: 4px solid #107C41; background: white; }
+        
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+
+        .section-title { font-size: 18px; color: #107C41; border-bottom: 2px solid #107C41; padding-bottom: 5px; margin-top: 10px; margin-bottom: 10px; font-weight: bold; }
+        .explanation { font-size: 15px; background: #e8f5e9; padding: 15px; border-radius: 6px; line-height: 1.6; margin-bottom: 20px; }
+        .highlight { font-weight: bold; color: #d83b01; }
+        .dollar { font-weight: bold; color: #107C41; font-size: 1.1em; }
+        
+        /* 엑셀 UI */
+        .excel-ui { border: 1px solid #c8c6c4; border-radius: 4px; overflow: hidden; font-family: 'Segoe UI', sans-serif; margin-top: 15px; }
+        .formula-bar { display: flex; align-items: center; background: white; padding: 12px 15px; border-bottom: 1px solid #c8c6c4; }
+        .fx-icon { font-weight: bold; font-style: italic; color: #666; margin-right: 15px; user-select: none; font-size: 20px;}
+        .formula-input { flex-grow: 1; font-family: Consolas, monospace; font-size: 22px; letter-spacing: 0.5px; padding: 4px; font-weight: bold; }
+        
+        .excel-table { width: 100%; border-collapse: collapse; background: white; text-align: center; }
+        .excel-table th { background: #f3f2f1; border: 1px solid #c8c6c4; font-weight: normal; color: #666; padding: 4px; }
+        .excel-table td { border: 1px solid #c8c6c4; padding: 10px; position: relative; }
+        .excel-table .row-header { background: #f3f2f1; color: #666; width: 30px; font-size: 14px; }
+        
+        .result-cell { font-weight: bold; cursor: pointer; transition: background-color 0.2s; }
+        .result-cell:hover { background-color: #f1f8e9; }
+        
+        /* 하이라이트 색상 (절대참조 탭) */
+        .highlight-b { background-color: rgba(0, 120, 212, 0.1) !important; border: 2px solid #0078D4 !important; }
+        .highlight-e { background-color: rgba(216, 27, 96, 0.1) !important; border: 2px solid #D81B60 !important; font-weight: bold; }
+        
+        /* 하이라이트 색상 (혼합참조 탭) */
+        .highlight-row-mix { background-color: rgba(0, 150, 136, 0.1) !important; border: 2px solid #009688 !important; font-weight: bold; }
+        .highlight-col-mix { background-color: rgba(142, 36, 170, 0.1) !important; border: 2px solid #8E24AA !important; font-weight: bold; }
+        .active-cell { outline: 2px solid #107C41; outline-offset: -2px; background-color: #e8f5e9 !important;}
+
+        .instruction { font-size: 14px; color: #666; margin-bottom: 10px; text-align: right; font-weight: bold; }
+        .th-header { font-weight:bold; background:#f3f2f1; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="title-banner">
+        <h1 class="header-title">절대참조 & 혼합참조</h1>
+    </div>
+
+    <!-- 탭 버튼 -->
+    <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('absTab', this)">1. 절대참조 ($A$1)</button>
+        <button class="tab-btn" onclick="switchTab('mixTab', this)">2. 혼합참조 ($A1 / A$1)</button>
+    </div>
+
+    <!-- 1. 절대참조 탭 -->
+    <div id="absTab" class="tab-content active">
+        <div class="section-title">1. 수식 역할</div>
+        <div class="explanation">
+            수식을 아래나 옆으로 복사할 때, <strong>특정 셀 주소가 절대 움직이지 않도록 완전 고정</strong>하는 방식입니다.<br>
+            열(알파벳)과 행(숫자) 앞에 모두 <span class="dollar">$</span> 기호를 붙여 <span class="highlight">$E$2</span> 와 같이 작성합니다. 일괄 적용되는 '할인율', '환율' 등을 참조할 때 필수적으로 사용됩니다.
+        </div>
+        
+        <div class="section-title">2. 실습 예시</div>
+        <div class="instruction">💡 할인액(C열)을 차례대로 클릭해보세요. 할인율(E2)은 고정되어 움직이지 않습니다!</div>
+        
+        <div class="excel-ui">
+            <div class="formula-bar">
+                <span class="fx-icon">fx</span>
+                <div class="formula-input" id="abs-formula"></div>
+            </div>
+            <table class="excel-table">
+                <thead><tr><th></th><th>A</th><th>B</th><th>C</th><th>D</th><th>E</th></tr></thead>
+                <tbody>
+                    <tr>
+                        <td class="row-header">1</td>
+                        <td class="th-header">품목</td>
+                        <td class="th-header">단가 (원)</td>
+                        <td class="th-header">할인액 (원)</td>
+                        <td></td>
+                        <td class="th-header">일괄 할인율</td>
+                    </tr>
+                    <tr>
+                        <td class="row-header">2</td>
+                        <td>노트</td>
+                        <td id="abs-b2">2000</td>
+                        <td class="result-cell" id="abs-c2" onclick="showAbsoluteFormula(2)">400</td>
+                        <td></td>
+                        <td id="abs-e2">20%</td>
+                    </tr>
+                    <tr>
+                        <td class="row-header">3</td>
+                        <td>볼펜</td>
+                        <td id="abs-b3">1500</td>
+                        <td class="result-cell" id="abs-c3" onclick="showAbsoluteFormula(3)">300</td>
+                        <td></td>
+                        <td></td>
+                    </tr>
+                    <tr>
+                        <td class="row-header">4</td>
+                        <td>연필</td>
+                        <td id="abs-b4">1000</td>
+                        <td class="result-cell" id="abs-c4" onclick="showAbsoluteFormula(4)">200</td>
+                        <td></td>
+                        <td></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- 2. 혼합참조 탭 -->
+    <div id="mixTab" class="tab-content">
+        <div class="section-title">1. 수식 역할</div>
+        <div class="explanation">
+            열(알파벳)이나 행(숫자) 중 <strong>어느 한쪽만 선택적으로 고정</strong>하는 방식입니다.<br>
+            <span class="dollar">$</span>A1은 열(A)만 고정하고 행은 움직이게 하며, A<span class="dollar">$</span>1은 행(1)만 고정하고 열은 움직이게 합니다. 단가표나 구구단처럼 교차점의 값을 한 번의 수식 작성으로 모두 계산할 때 사용됩니다.
+        </div>
+        
+        <div class="section-title">2. 실습 예시</div>
+        <div class="instruction">💡 결과 셀(B2:D4)을 자유롭게 클릭해보세요. 참조하는 행(A열)과 열(1행)이 십자 형태로 고정됩니다.</div>
+        
+        <div class="excel-ui">
+            <div class="formula-bar">
+                <span class="fx-icon">fx</span>
+                <div class="formula-input" id="mix-formula"></div>
+            </div>
+            <table class="excel-table">
+                <thead><tr><th></th><th>A</th><th>B</th><th>C</th><th>D</th></tr></thead>
+                <tbody>
+                    <tr>
+                        <td class="row-header">1</td>
+                        <td class="th-header">단가 \ 수량</td>
+                        <td class="th-header" id="mix-b1">10개</td>
+                        <td class="th-header" id="mix-c1">20개</td>
+                        <td class="th-header" id="mix-d1">30개</td>
+                    </tr>
+                    <tr>
+                        <td class="row-header">2</td>
+                        <td class="th-header" id="mix-a2">500원</td>
+                        <td class="result-cell" id="mix-res-2-B" onclick="showMixedFormula(2, 'B', 500, 10)">5,000</td>
+                        <td class="result-cell" id="mix-res-2-C" onclick="showMixedFormula(2, 'C', 500, 20)">10,000</td>
+                        <td class="result-cell" id="mix-res-2-D" onclick="showMixedFormula(2, 'D', 500, 30)">15,000</td>
+                    </tr>
+                    <tr>
+                        <td class="row-header">3</td>
+                        <td class="th-header" id="mix-a3">1000원</td>
+                        <td class="result-cell" id="mix-res-3-B" onclick="showMixedFormula(3, 'B', 1000, 10)">10,000</td>
+                        <td class="result-cell" id="mix-res-3-C" onclick="showMixedFormula(3, 'C', 1000, 20)">20,000</td>
+                        <td class="result-cell" id="mix-res-3-D" onclick="showMixedFormula(3, 'D', 1000, 30)">30,000</td>
+                    </tr>
+                    <tr>
+                        <td class="row-header">4</td>
+                        <td class="th-header" id="mix-a4">1500원</td>
+                        <td class="result-cell" id="mix-res-4-B" onclick="showMixedFormula(4, 'B', 1500, 10)">15,000</td>
+                        <td class="result-cell" id="mix-res-4-C" onclick="showMixedFormula(4, 'C', 1500, 20)">30,000</td>
+                        <td class="result-cell" id="mix-res-4-D" onclick="showMixedFormula(4, 'D', 1500, 30)">45,000</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+    // 탭 전환 로직
+    function switchTab(tabId, btn) {
+        document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        
+        document.getElementById(tabId).classList.add('active');
+        btn.classList.add('active');
+        
+        // 탭 이동 시 기본 셀 포커스 실행
+        if (tabId === 'absTab') showAbsoluteFormula(2);
+        if (tabId === 'mixTab') showMixedFormula(2, 'B', 500, 10);
+    }
+
+    // [절대참조] 수식 및 하이라이트 표시
+    function showAbsoluteFormula(row) {
+        // 하이라이트 초기화
+        for(let i=2; i<=4; i++) {
+            document.getElementById('abs-b'+i).classList.remove('highlight-b');
+            document.getElementById('abs-c'+i).classList.remove('active-cell');
+        }
+        document.getElementById('abs-e2').classList.remove('highlight-e');
+        
+        // 클릭 셀 하이라이트 적용
+        document.getElementById('abs-b'+row).classList.add('highlight-b');
+        document.getElementById('abs-c'+row).classList.add('active-cell');
+        document.getElementById('abs-e2').classList.add('highlight-e'); // 절대참조 E2는 항상 고정
+        
+        let formulaHtml = `<span style="color:#333;">=</span><span style="color:#0078D4;">B${row}</span> <span style="color:#333;">*</span> <span style="color:#D81B60;">$E$2</span>`;
+        document.getElementById('abs-formula').innerHTML = formulaHtml;
+    }
+
+    // [혼합참조] 수식 및 하이라이트 표시
+    function showMixedFormula(row, col, price, qty) {
+        // 하이라이트 초기화
+        for(let i=2; i<=4; i++) {
+            document.getElementById('mix-a'+i).classList.remove('highlight-row-mix');
+            ['B','C','D'].forEach(c => {
+                document.getElementById(`mix-res-${i}-${c}`).classList.remove('active-cell');
+            });
+        }
+        ['B','C','D'].forEach(c => {
+            document.getElementById('mix-'+c.toLowerCase()+'1').classList.remove('highlight-col-mix');
+        });
+        
+        // 클릭 셀 하이라이트 적용
+        document.getElementById('mix-a'+row).classList.add('highlight-row-mix');       // A열 베이스 단가 고정
+        document.getElementById('mix-'+col.toLowerCase()+'1').classList.add('highlight-col-mix'); // 1행 수량 헤더 고정
+        document.getElementById(`mix-res-${row}-${col}`).classList.add('active-cell');
+        
+        // 수식 렌더링 ($A3 * B$1 형태)
+        let formulaHtml = `<span style="color:#333;">=</span><span style="color:#009688;">$A${row}</span> <span style="color:#333;">*</span> <span style="color:#8E24AA;">${col}$1</span>`;
+        document.getElementById('mix-formula').innerHTML = formulaHtml;
+    }
+
+    // 초기 로드 시 실행
+    window.onload = function() {
+        showAbsoluteFormula(2);
+    };
+</script>
+
+</body>
+</html>
